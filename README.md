@@ -16,3 +16,4 @@ React, Vite, Tailwind CSS, Firebase (Authentication, Firestore, Storage), deploy
 
 ## Security
 Firestore rules limit admin actions to the verified owner, keep customer orders private, and validate every order and product field.
+
