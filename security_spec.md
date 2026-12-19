@@ -1,7 +1,7 @@
 # PreciousCrafts Security Specification
 
 ## 1. Data Invariants
-1. **Owner-Only Administration**: Only a Google-authenticated user with `email_verified == true` and verified owner email (`kalysyaalyshaa@gmail.com`) or a matching `/admins/{uid}` document can create, edit, hide/show, or delete products, collections, and store settings, or read/manage orders.
+1. **Owner-Only Administration**: Only a Google-authenticated user with `email_verified == true` and verified owner email (`preciousdraws.official@gmail.com`) or a matching `/admins/{uid}` document can create, edit, hide/show, or delete products, collections, and store settings, or read/manage orders.
 2. **PII Isolation on Orders**: `/orders/{orderId}` contains customer names, phone numbers, and shipping addresses. Public and non-owner authenticated users MUST NEVER `get`, `list`, `update`, or `delete` orders.
 3. **Guest Order Integrity**: Any guest may `create` an order at checkout, but the payload MUST match the strict `isValidOrderCreate` schema: valid `orderNumber` (`^PC-[0-9A-Z]+$`), initial `status == 'New'`, bounded `items` array (1–25 maps), valid `shippingRegion` (`'west' | 'east'`), non-negative numbers bounded to `<= 50000`, and server timestamps (`request.time`).
 4. **Public Catalog Visibility**: Customers may only read `products` where `active == true`. Hidden listings (`active == false`) are strictly owner-only.
@@ -9,7 +9,7 @@
 6. **Immutability & Temporal Integrity**: `createdAt` is immutable on update and must equal `request.time` on create; `updatedAt` must equal `request.time` on both create and update.
 
 ## 2. The "Dirty Dozen" Attack Payloads
-1. **Unverified Admin Email Spoof** — Attacker with `email: "kalysyaalyshaa@gmail.com"` and `email_verified: false` tries to write `/products/p1` → **PERMISSION_DENIED**.
+1. **Unverified Admin Email Spoof** — Attacker with `email: "preciousdraws.official@gmail.com"` and `email_verified: false` tries to write `/products/p1` → **PERMISSION_DENIED**.
 2. **Self-Assigned Admin Escalation** — Regular signed-in user writes `/admins/{theirUid}` → **PERMISSION_DENIED**.
 3. **Order PII Scrape (List)** — Anonymous or non-owner user queries `list /orders` → **PERMISSION_DENIED**.
 4. **Order PII Read (Get)** — Non-owner user reads `/orders/ord1` → **PERMISSION_DENIED**.
