@@ -1,5 +1,5 @@
 import React, { useMemo, useState } from 'react';
-import { CreditCard, MessageCircle, Minus, Plus, Trash2 } from 'lucide-react';
+import { MessageCircle, Minus, Plus, Trash2 } from 'lucide-react';
 import {
   CartItem,
   CustomerOrder,
@@ -175,10 +175,10 @@ export function CartPage({
     <div className="max-w-5xl mx-auto px-4 sm:px-6 pt-8 pb-12">
       <header className="text-center mb-8">
         <h1 className="font-brand-script text-5xl sm:text-6xl text-rose-gold mb-2">
-          Order your way
+          Send your order
         </h1>
         <p className="text-lg text-cocoa-brown">
-          Review your items, pick your shipping area, and choose how you would like to order.
+          Review your items, pick your shipping area, and send your order to us on WhatsApp.
         </p>
       </header>
 
@@ -427,63 +427,11 @@ export function CartPage({
             </div>
           </div>
 
-          {/* Payment method preview for website checkout */}
-          <fieldset className="mb-5">
-            <legend className="text-base font-semibold text-cocoa-brown mb-2">
-              Online payment option (for website checkout)
-            </legend>
-            <div className="space-y-2">
-              {PAYMENT_CHANNELS.map((ch) => (
-                <label
-                  key={ch.id}
-                  className={`min-h-[52px] flex items-start gap-3 p-3 rounded-xl border cursor-pointer ${
-                    paymentChannel === ch.id
-                      ? 'border-deep-rose bg-blush-soft'
-                      : 'border-rose-gold/35 bg-white hover:bg-blush-soft'
-                  }`}
-                >
-                  <input
-                    type="radio"
-                    name="paymentChannel"
-                    checked={paymentChannel === ch.id}
-                    onChange={() => setPaymentChannel(ch.id)}
-                    className="w-5 h-5 mt-0.5 accent-deep-rose cursor-pointer"
-                  />
-                  <span>
-                    <span className="block text-base font-medium text-cocoa-brown leading-snug">
-                      {ch.label}
-                    </span>
-                    <span className="block text-sm text-cocoa-muted">{ch.hint}</span>
-                  </span>
-                </label>
-              ))}
-            </div>
-            <p className="mt-2.5 text-sm text-cocoa-muted leading-snug">
-              Payment gateway placeholder: Billplz, ToyyibPay, or Stripe can be connected here later. No card is charged today.
-            </p>
-          </fieldset>
-
           {submitError && (
             <div role="alert" className="mb-4 p-3.5 rounded-xl bg-[#FCEBEC] border border-[#8F1D2C]/40 text-[#8F1D2C] text-base">
               {submitError}
             </div>
           )}
-
-          {/* Option A: Pay on website */}
-          <button
-            type="button"
-            disabled={submitting !== null}
-            onClick={() => handlePlaceOrder('website')}
-            className="min-h-[56px] w-full rounded-full bg-deep-rose hover:bg-deep-rose-hover disabled:opacity-60 text-white font-semibold text-lg inline-flex items-center justify-center gap-2.5 transition-colors cursor-pointer"
-          >
-            <CreditCard className="w-5 h-5" aria-hidden="true" />
-            <span>{submitting === 'website' ? 'Placing order...' : 'Pay on website'}</span>
-          </button>
-          <p className="text-center text-sm text-cocoa-muted mt-1.5 mb-5">
-            FPX, card, or e-wallet (demo placeholder)
-          </p>
-
-          <RibbonBowDivider className="my-4" />
 
           {/* Option B: Order via WhatsApp */}
           <button
