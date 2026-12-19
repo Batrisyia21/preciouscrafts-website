@@ -1,0 +1,107 @@
+@import "tailwindcss";
+
+@theme {
+  --color-blush-cream: #fbe4da;
+  --color-blush-soft: #fdf2ed;
+  --color-soft-rose: #e8b4b0;
+  --color-soft-rose-light: #f3d2cf;
+  --color-rose-gold: #b76e79;
+  --color-deep-rose: #8f4f5a;
+  --color-deep-rose-hover: #763e48;
+  --color-dusty-mauve: #8e5a5f;
+  --color-dusty-mauve-dark: #74464b;
+  --color-cocoa-brown: #4a2e2b;
+  --color-cocoa-muted: #664542;
+  --color-whatsapp: #1e6b40;
+  --color-whatsapp-hover: #175432;
+  --font-script: "Great Vibes", cursive;
+  --font-serif: "Lora", Georgia, "Times New Roman", serif;
+}
+
+:root {
+  --pc-font-size: 18px;
+}
+
+html[data-text-size="normal"] {
+  --pc-font-size: 18px;
+}
+
+html[data-text-size="large"] {
+  --pc-font-size: 20px;
+}
+
+html[data-text-size="xlarge"] {
+  --pc-font-size: 22px;
+}
+
+html {
+  font-size: var(--pc-font-size);
+  background-color: #fbe4da;
+  color: #4a2e2b;
+  font-family: var(--font-serif);
+  scroll-behavior: smooth;
+}
+
+body {
+  margin: 0;
+  background-color: #fbe4da;
+  color: #4a2e2b;
+  font-family: var(--font-serif);
+  font-size: 1rem;
+  line-height: 1.65;
+  -webkit-font-smoothing: antialiased;
+  overflow-x: hidden;
+}
+
+/* Keep script font strictly for brand mark and large decorative headings */
+.font-brand-script {
+  font-family: var(--font-script);
+  font-weight: 400;
+  line-height: 1.15;
+}
+
+/* High-visibility keyboard focus indicator for accessibility */
+:focus-visible {
+  outline: 3px solid #4a2e2b;
+  outline-offset: 2px;
+}
+
+/* Enforce large, comfortable tap targets on interactive controls */
+button,
+a,
+input[type="checkbox"],
+input[type="radio"],
+select {
+  touch-action: manipulation;
+}
+
+/* Subtle paper grain divider accent for handmade warmth */
+.pc-hairline {
+  border-color: rgba(142, 90, 95, 0.28);
+}
+
+.pc-card {
+  background-color: #ffffff;
+  border: 1px solid rgba(142, 90, 95, 0.22);
+  box-shadow: 0 2px 10px rgba(74, 46, 43, 0.05);
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Respect user motion preferences */
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}

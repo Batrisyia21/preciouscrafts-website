@@ -1,0 +1,6 @@
+{
+  "name": "PreciousCrafts",
+  "description": "Handmade with love — a warm, accessible mobile-first handmade craft shop offering bow bracelets, gift sets, hair clips, Chinese New Year keepsakes, anime glass paintings, and satin bouquets.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

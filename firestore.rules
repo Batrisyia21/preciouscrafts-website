@@ -1,0 +1,254 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---------------------------------------------------------
+    // Global Primitives & Role Helpers
+    // ---------------------------------------------------------
+    function isValidId(id) {
+      return id is string && id.size() > 0 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null;
+    }
+
+    function isVerifiedUser() {
+      return isSignedIn() && request.auth.token.email_verified == true;
+    }
+
+    function isBootstrappedOwner() {
+      return isVerifiedUser()
+        && request.auth.token.email is string
+        && request.auth.token.email.lower() == 'kalysyaalyshaa@gmail.com';
+    }
+
+    function isAdmin() {
+      return isVerifiedUser() && (
+        isBootstrappedOwner() ||
+        exists(/databases/$(database)/documents/admins/$(request.auth.uid))
+      );
+    }
+
+    // ---------------------------------------------------------
+    // Entity Validation Blueprints (Anti-Update-Gap)
+    // ---------------------------------------------------------
+    function isValidAdmin(data) {
+      return data.keys().hasAll(['email', 'createdAt'])
+        && data.keys().hasOnly(['email', 'createdAt'])
+        && data.email is string && data.email.size() > 3 && data.email.size() <= 160
+        && data.email.lower() == 'kalysyaalyshaa@gmail.com'
+        && data.createdAt is timestamp;
+    }
+
+    function isValidCollection(data) {
+      return data.keys().hasAll(['name', 'slug', 'description', 'accentKey', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.keys().hasOnly(['name', 'slug', 'description', 'accentKey', 'sortOrder', 'createdAt', 'updatedAt'])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 60
+        && data.slug is string && data.slug.size() >= 1 && data.slug.size() <= 60 && data.slug.matches('^[a-z0-9-]+$')
+        && data.description is string && data.description.size() <= 240
+        && data.accentKey is string && data.accentKey.size() >= 1 && data.accentKey.size() <= 30
+        && data.accentKey in ['cny', 'anime', 'glass', 'bouquet', 'ribbon', 'gift']
+        && data.sortOrder is number && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidProduct(data) {
+      return data.keys().hasAll([
+          'name', 'description', 'price', 'collectionId', 'images', 'colors',
+          'maxColorChoices', 'addons', 'stock', 'isNew', 'active', 'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'name', 'description', 'price', 'collectionId', 'images', 'colors',
+          'maxColorChoices', 'addons', 'stock', 'isNew', 'active', 'artKey', 'createdAt', 'updatedAt'
+        ])
+        && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
+        && data.description is string && data.description.size() <= 1000
+        && data.price is number && data.price >= 0 && data.price <= 50000
+        && isValidId(data.collectionId)
+        && data.images is list && data.images.size() <= 8
+        && (data.images.size() == 0 || (data.images[0] is string && data.images[0].size() <= 800))
+        && data.colors is list && data.colors.size() <= 12
+        && (data.colors.size() == 0 || data.colors[0] is map)
+        && data.maxColorChoices is number && data.maxColorChoices >= 1 && data.maxColorChoices <= 4
+        && data.addons is list && data.addons.size() <= 10
+        && (data.addons.size() == 0 || data.addons[0] is map)
+        && data.stock is number && data.stock >= 0 && data.stock <= 10000
+        && data.isNew is bool
+        && data.active is bool
+        && (!('artKey' in data) || (data.artKey is string && data.artKey.size() <= 40))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidOrderCore(data) {
+      return data.keys().hasAll([
+          'orderNumber', 'customerName', 'customerPhone', 'customerAddress',
+          'shippingRegion', 'shippingCost', 'subtotal', 'total', 'items',
+          'paymentMethod', 'paymentChannel', 'paymentStatus', 'status',
+          'createdAt', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'orderNumber', 'customerName', 'customerPhone', 'customerAddress',
+          'shippingRegion', 'shippingCost', 'subtotal', 'total', 'items',
+          'paymentMethod', 'paymentChannel', 'paymentStatus', 'status',
+          'notes', 'adminNotes', 'createdAt', 'updatedAt'
+        ])
+        && data.orderNumber is string && data.orderNumber.size() >= 4 && data.orderNumber.size() <= 32
+        && data.orderNumber.matches('^PC-[0-9A-Z]+$')
+        && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
+        && data.customerPhone is string && data.customerPhone.size() >= 6 && data.customerPhone.size() <= 32
+        && data.customerAddress is string && data.customerAddress.size() >= 3 && data.customerAddress.size() <= 400
+        && data.shippingRegion in ['west', 'east']
+        && data.shippingCost is number && data.shippingCost >= 0 && data.shippingCost <= 500
+        && data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 50000
+        && data.total is number && data.total >= 0 && data.total <= 50500
+        && data.items is list && data.items.size() >= 1 && data.items.size() <= 25
+        && data.items[0] is map
+        && data.paymentMethod in ['website', 'whatsapp']
+        && data.paymentChannel is string && data.paymentChannel.size() <= 40
+        && data.paymentStatus in ['Pending', 'Awaiting Payment Gateway', 'Paid']
+        && data.status in ['New', 'Paid', 'Making', 'Shipped']
+        && (!('notes' in data) || (data.notes is string && data.notes.size() <= 400))
+        && (!('adminNotes' in data) || (data.adminNotes is string && data.adminNotes.size() <= 400))
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStoreSettings(data) {
+      return data.keys().hasAll([
+          'whatsappNumber', 'instagramUrl', 'instagramHandle',
+          'shippingWestMY', 'shippingEastMY', 'shopTagline', 'updatedAt'
+        ])
+        && data.keys().hasOnly([
+          'whatsappNumber', 'instagramUrl', 'instagramHandle',
+          'shippingWestMY', 'shippingEastMY', 'shopTagline', 'updatedAt'
+        ])
+        && data.whatsappNumber is string && data.whatsappNumber.size() >= 8 && data.whatsappNumber.size() <= 20
+        && data.whatsappNumber.matches('^[0-9]+$')
+        && data.instagramUrl is string && data.instagramUrl.size() <= 240
+        && data.instagramHandle is string && data.instagramHandle.size() <= 60
+        && data.shippingWestMY is number && data.shippingWestMY >= 0 && data.shippingWestMY <= 500
+        && data.shippingEastMY is number && data.shippingEastMY >= 0 && data.shippingEastMY <= 500
+        && data.shopTagline is string && data.shopTagline.size() <= 120
+        && data.updatedAt is timestamp;
+    }
+
+    // ---------------------------------------------------------
+    // /admins/{adminId}
+    // ---------------------------------------------------------
+    match /admins/{adminId} {
+      allow get: if isValidId(adminId) && isVerifiedUser() && request.auth.uid == adminId;
+      allow list: if false;
+      allow create: if isValidId(adminId)
+        && isBootstrappedOwner()
+        && request.auth.uid == adminId
+        && isValidAdmin(incoming())
+        && incoming().createdAt == request.time;
+      allow update, delete: if false;
+    }
+
+    // ---------------------------------------------------------
+    // /collections/{collectionId}
+    // ---------------------------------------------------------
+    match /collections/{collectionId} {
+      allow get: if isValidId(collectionId);
+      allow list: if true;
+      allow create: if isValidId(collectionId)
+        && isValidCollection(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidCollection(incoming())
+        && isValidId(collectionId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['name', 'slug', 'description', 'accentKey', 'sortOrder', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isValidId(collectionId) && isAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // /products/{productId}
+    // ---------------------------------------------------------
+    match /products/{productId} {
+      allow get: if isValidId(productId) && (existing().active == true || isAdmin());
+      allow list: if existing().active == true || isAdmin();
+      allow create: if isValidId(productId)
+        && isValidProduct(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && isAdmin()
+        && exists(/databases/$(database)/documents/collections/$(incoming().collectionId));
+      allow update: if isValidProduct(incoming())
+        && isValidId(productId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'name', 'description', 'price', 'collectionId', 'images', 'colors',
+          'maxColorChoices', 'addons', 'stock', 'isNew', 'active', 'artKey', 'updatedAt'
+        ])
+        && isAdmin()
+        && exists(/databases/$(database)/documents/collections/$(incoming().collectionId));
+      allow delete: if isValidId(productId) && isAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // /orders/{orderId} (PII Protected — Owner Only Reads/Updates)
+    // ---------------------------------------------------------
+    match /orders/{orderId} {
+      allow get: if isValidId(orderId) && isAdmin();
+      allow list: if isAdmin();
+      allow create: if isValidId(orderId)
+        && isValidOrderCore(incoming())
+        && incoming().status == 'New'
+        && incoming().paymentStatus in ['Pending', 'Awaiting Payment Gateway']
+        && !('adminNotes' in incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isValidOrderCore(incoming())
+        && isValidId(orderId)
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly(['status', 'paymentStatus', 'adminNotes', 'updatedAt'])
+        && isAdmin();
+      allow delete: if isValidId(orderId) && isAdmin();
+    }
+
+    // ---------------------------------------------------------
+    // /settings/{settingId} (Store Config at 'store')
+    // ---------------------------------------------------------
+    match /settings/{settingId} {
+      allow get: if isValidId(settingId) && settingId == 'store';
+      allow list: if false;
+      allow create: if isValidId(settingId)
+        && settingId == 'store'
+        && isValidStoreSettings(incoming())
+        && incoming().updatedAt == request.time
+        && isAdmin();
+      allow update: if isValidStoreSettings(incoming())
+        && isValidId(settingId)
+        && settingId == 'store'
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'whatsappNumber', 'instagramUrl', 'instagramHandle',
+          'shippingWestMY', 'shippingEastMY', 'shopTagline', 'updatedAt'
+        ])
+        && isAdmin();
+      allow delete: if false;
+    }
+  }
+}

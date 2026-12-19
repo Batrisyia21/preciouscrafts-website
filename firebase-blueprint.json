@@ -1,0 +1,308 @@
+{
+  "entities": {
+    "Admin": {
+      "title": "Admin",
+      "description": "Authorized shop owner account marker for PreciousCrafts.",
+      "type": "object",
+      "properties": {
+        "email": {
+          "type": "string",
+          "format": "email",
+          "maxLength": 160,
+          "description": "Verified Google email of the shop owner."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time",
+          "description": "Server timestamp when owner record was created."
+        }
+      },
+      "required": ["email", "createdAt"]
+    },
+    "Collection": {
+      "title": "Collection",
+      "description": "Product category shown in the storefront (e.g., Chinese New Year, Anime, Glass Painting, Bouquet).",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "description": "Display name of the collection."
+        },
+        "slug": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 60,
+          "pattern": "^[a-z0-9-]+$",
+          "description": "URL-safe collection slug."
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 240,
+          "description": "Short friendly description of the collection."
+        },
+        "accentKey": {
+          "type": "string",
+          "maxLength": 30,
+          "enum": ["cny", "anime", "glass", "bouquet", "ribbon", "gift"],
+          "description": "Decorative motif key for the collection card."
+        },
+        "sortOrder": {
+          "type": "number",
+          "description": "Display order ascending."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": ["name", "slug", "description", "accentKey", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Product": {
+      "title": "Product",
+      "description": "A handmade craft item sold on PreciousCrafts.",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 100
+        },
+        "description": {
+          "type": "string",
+          "maxLength": 1000
+        },
+        "price": {
+          "type": "number",
+          "description": "Base price in Malaysian Ringgit (RM)."
+        },
+        "collectionId": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 128,
+          "pattern": "^[a-zA-Z0-9_\\-]+$"
+        },
+        "images": {
+          "type": "array",
+          "description": "Up to 8 photo URLs (Firebase Storage URLs or HTTPS links)."
+        },
+        "colors": {
+          "type": "array",
+          "description": "Up to 12 selectable colour swatches ({ name, hex })."
+        },
+        "maxColorChoices": {
+          "type": "number",
+          "description": "Maximum number of colours a customer can combine (1 to 4)."
+        },
+        "addons": {
+          "type": "array",
+          "description": "Up to 10 optional add-ons ({ name, price })."
+        },
+        "stock": {
+          "type": "number",
+          "description": "Available units in stock."
+        },
+        "isNew": {
+          "type": "boolean"
+        },
+        "active": {
+          "type": "boolean",
+          "description": "Whether the product is visible in the public shop."
+        },
+        "artKey": {
+          "type": "string",
+          "maxLength": 40,
+          "description": "Optional built-in handmade illustration key for sample items."
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "name",
+        "description",
+        "price",
+        "collectionId",
+        "images",
+        "colors",
+        "maxColorChoices",
+        "addons",
+        "stock",
+        "isNew",
+        "active",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Customer order placed via Website Checkout placeholder or WhatsApp handoff. Contains PII — owner read/update only.",
+      "type": "object",
+      "properties": {
+        "orderNumber": {
+          "type": "string",
+          "minLength": 4,
+          "maxLength": 32,
+          "pattern": "^PC-[0-9A-Z]+$"
+        },
+        "customerName": {
+          "type": "string",
+          "minLength": 1,
+          "maxLength": 120
+        },
+        "customerPhone": {
+          "type": "string",
+          "minLength": 6,
+          "maxLength": 32
+        },
+        "customerAddress": {
+          "type": "string",
+          "minLength": 3,
+          "maxLength": 400
+        },
+        "shippingRegion": {
+          "type": "string",
+          "enum": ["west", "east"]
+        },
+        "shippingCost": {
+          "type": "number"
+        },
+        "subtotal": {
+          "type": "number"
+        },
+        "total": {
+          "type": "number"
+        },
+        "items": {
+          "type": "array",
+          "description": "Bounded list (1 to 25) of ordered craft items with colours and add-ons."
+        },
+        "paymentMethod": {
+          "type": "string",
+          "enum": ["website", "whatsapp"]
+        },
+        "paymentChannel": {
+          "type": "string",
+          "maxLength": 40
+        },
+        "paymentStatus": {
+          "type": "string",
+          "enum": ["Pending", "Awaiting Payment Gateway", "Paid"]
+        },
+        "status": {
+          "type": "string",
+          "enum": ["New", "Paid", "Making", "Shipped"]
+        },
+        "notes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "adminNotes": {
+          "type": "string",
+          "maxLength": 400
+        },
+        "createdAt": {
+          "type": "string",
+          "format": "date-time"
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "orderNumber",
+        "customerName",
+        "customerPhone",
+        "customerAddress",
+        "shippingRegion",
+        "shippingCost",
+        "subtotal",
+        "total",
+        "items",
+        "paymentMethod",
+        "paymentChannel",
+        "paymentStatus",
+        "status",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StoreSettings": {
+      "title": "StoreSettings",
+      "description": "Public shop configuration edited by the owner (no secrets or PII).",
+      "type": "object",
+      "properties": {
+        "whatsappNumber": {
+          "type": "string",
+          "minLength": 8,
+          "maxLength": 20,
+          "pattern": "^[0-9]+$"
+        },
+        "instagramUrl": {
+          "type": "string",
+          "maxLength": 240
+        },
+        "instagramHandle": {
+          "type": "string",
+          "maxLength": 60
+        },
+        "shippingWestMY": {
+          "type": "number"
+        },
+        "shippingEastMY": {
+          "type": "number"
+        },
+        "shopTagline": {
+          "type": "string",
+          "maxLength": 120
+        },
+        "updatedAt": {
+          "type": "string",
+          "format": "date-time"
+        }
+      },
+      "required": [
+        "whatsappNumber",
+        "instagramUrl",
+        "instagramHandle",
+        "shippingWestMY",
+        "shippingEastMY",
+        "shopTagline",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/admins/{adminId}": {
+      "schema": { "$ref": "#/entities/Admin" },
+      "description": "Stores verified owner UID records for admin access control."
+    },
+    "/collections/{collectionId}": {
+      "schema": { "$ref": "#/entities/Collection" },
+      "description": "Storefront craft collections (public read, owner write)."
+    },
+    "/products/{productId}": {
+      "schema": { "$ref": "#/entities/Product" },
+      "description": "Craft listings (public read for active items, owner full CRUD)."
+    },
+    "/orders/{orderId}": {
+      "schema": { "$ref": "#/entities/Order" },
+      "description": "Customer orders containing PII (guest create with strict schema, owner-only read/update/delete)."
+    },
+    "/settings/{settingId}": {
+      "schema": { "$ref": "#/entities/StoreSettings" },
+      "description": "Storefront public settings at doc ID 'store' (public get, owner write)."
+    }
+  }
+}

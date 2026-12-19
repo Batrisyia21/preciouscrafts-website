@@ -1,0 +1,182 @@
+import { CollectionItem, ProductItem } from '../types/shop';
+
+export const SAMPLE_COLLECTIONS: CollectionItem[] = [
+  {
+    id: 'cny',
+    name: 'Chinese New Year',
+    slug: 'chinese-new-year',
+    description: 'Festive red and gold ribbon keepsakes, charm bracelets, and lucky gift boxes.',
+    accentKey: 'cny',
+    sortOrder: 1,
+  },
+  {
+    id: 'anime',
+    name: 'Anime',
+    slug: 'anime',
+    description: 'Cute ribbon charms, pastel hair accessories, and fan-favourite inspired sets.',
+    accentKey: 'anime',
+    sortOrder: 2,
+  },
+  {
+    id: 'glass-painting',
+    name: 'Glass Painting',
+    slug: 'glass-painting',
+    description: 'Hand-painted framed glass art pieces painted slowly with fine brushes and care.',
+    accentKey: 'glass',
+    sortOrder: 3,
+  },
+  {
+    id: 'bouquet',
+    name: 'Bouquet',
+    slug: 'bouquet',
+    description: 'Everlasting satin ribbon flower bouquets made to keep for years to come.',
+    accentKey: 'bouquet',
+    sortOrder: 4,
+  },
+];
+
+export const SAMPLE_PRODUCTS: ProductItem[] = [
+  {
+    id: 'bow-bracelet',
+    name: 'Bow bracelet',
+    description:
+      'A dainty handmade ribbon bow bracelet tied with soft satin cord and tiny pearl beads. Comfortable for everyday wear and gentle on sensitive skin.',
+    price: 25,
+    collectionId: 'bouquet',
+    images: [],
+    colors: [
+      { name: 'Soft Rose', hex: '#E8B4B0' },
+      { name: 'Rose Gold', hex: '#B76E79' },
+      { name: 'Pearl White', hex: '#FFFFFF' },
+      { name: 'Cocoa Brown', hex: '#4A2E2B' },
+    ],
+    maxColorChoices: 2,
+    addons: [
+      { name: 'Gift box', price: 6 },
+      { name: 'Name tag', price: 4 },
+    ],
+    stock: 18,
+    isNew: true,
+    active: true,
+    artKey: 'bow-bracelet',
+  },
+  {
+    id: 'gift-set',
+    name: 'Gift set',
+    description:
+      'A sweet keepsake bundle with one matching bow bracelet, a pair of satin hair clips, and a handwritten message card wrapped neatly in tissue paper.',
+    price: 58,
+    collectionId: 'cny',
+    images: [],
+    colors: [
+      { name: 'Ruby Red', hex: '#A9323D' },
+      { name: 'Champagne Gold', hex: '#D4B07A' },
+      { name: 'Soft Rose', hex: '#E8B4B0' },
+      { name: 'Pearl White', hex: '#FFFFFF' },
+    ],
+    maxColorChoices: 2,
+    addons: [
+      { name: 'Gift box', price: 8 },
+      { name: 'Name tag', price: 4 },
+    ],
+    stock: 10,
+    isNew: true,
+    active: true,
+    artKey: 'gift-set',
+  },
+  {
+    id: 'hair-clips',
+    name: 'Hair clips',
+    description:
+      'A matching pair of soft velvet-lined ribbon bow hair clips that hold securely without tugging hair. Ideal for gifting or dressing up any outfit.',
+    price: 18,
+    collectionId: 'anime',
+    images: [],
+    colors: [
+      { name: 'Soft Rose', hex: '#E8B4B0' },
+      { name: 'Dusty Mauve', hex: '#8E5A5F' },
+      { name: 'Pearl White', hex: '#FFFFFF' },
+      { name: 'Midnight Navy', hex: '#2D3E58' },
+    ],
+    maxColorChoices: 2,
+    addons: [
+      { name: 'Gift box', price: 5 },
+      { name: 'Name tag', price: 3 },
+    ],
+    stock: 24,
+    isNew: true,
+    active: true,
+    artKey: 'hair-clips',
+  },
+  {
+    id: 'cny-lucky-charm-bracelet',
+    name: 'CNY lucky charm bracelet',
+    description:
+      'Festive woven cord bracelet with a golden blossom charm and twin silk tassels. Hand-knotted for Chinese New Year gifting and family blessings.',
+    price: 32,
+    collectionId: 'cny',
+    images: [],
+    colors: [
+      { name: 'Ruby Red', hex: '#A9323D' },
+      { name: 'Champagne Gold', hex: '#D4B07A' },
+      { name: 'Blush Cream', hex: '#FBE4DA' },
+    ],
+    maxColorChoices: 2,
+    addons: [
+      { name: 'Gift box', price: 6 },
+      { name: 'Name tag', price: 4 },
+    ],
+    stock: 14,
+    isNew: false,
+    active: true,
+    artKey: 'cny-bracelet',
+  },
+  {
+    id: 'anime-glass-frame',
+    name: 'Custom anime glass painting',
+    description:
+      'Hand-painted acrylic on clear acrylic glass framed in warm wood. Choose your border ribbon colour and add a gift box with your recipient’s name tag.',
+    price: 65,
+    collectionId: 'glass-painting',
+    images: [],
+    colors: [
+      { name: 'Rose Gold', hex: '#B76E79' },
+      { name: 'Midnight Navy', hex: '#2D3E58' },
+      { name: 'Sage Leaf', hex: '#7C9381' },
+      { name: 'Cocoa Brown', hex: '#4A2E2B' },
+    ],
+    maxColorChoices: 1,
+    addons: [
+      { name: 'Gift box', price: 10 },
+      { name: 'Name tag', price: 5 },
+    ],
+    stock: 6,
+    isNew: true,
+    active: true,
+    artKey: 'glass-painting',
+  },
+  {
+    id: 'satin-rose-bouquet',
+    name: 'Mini satin rose bouquet',
+    description:
+      'Seven hand-folded satin roses wrapped in soft blush paper and tied with a wide ribbon bow. Flowers that never wilt for birthdays and anniversaries.',
+    price: 49,
+    collectionId: 'bouquet',
+    images: [],
+    colors: [
+      { name: 'Soft Rose', hex: '#E8B4B0' },
+      { name: 'Rose Gold', hex: '#B76E79' },
+      { name: 'Pearl White', hex: '#FFFFFF' },
+      { name: 'Dusty Mauve', hex: '#8E5A5F' },
+    ],
+    maxColorChoices: 2,
+    addons: [
+      { name: 'Gift box', price: 12 },
+      { name: 'Name tag', price: 4 },
+    ],
+    stock: 8,
+    isNew: false,
+    active: true,
+    artKey: 'bouquet',
+  },
+];
