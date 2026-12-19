@@ -32,7 +32,7 @@ service cloud.firestore {
     function isBootstrappedOwner() {
       return isVerifiedUser()
         && request.auth.token.email is string
-        && request.auth.token.email.lower() == 'kalysyaalyshaa@gmail.com';
+        && request.auth.token.email.lower() == 'preciousdraws.official@gmail.com';
     }
 
     function isAdmin() {
