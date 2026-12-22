@@ -138,6 +138,26 @@ export function CartPage({
         createdAtMs: Date.now(),
       };
 
+      void sendOrderEmail({
+        order_ref: orderNumber,
+        customer_name: customerName.trim(),
+        customer_phone: customerPhone.trim(),
+        customer_address: customerAddress.trim(),
+        items: items
+          .map(
+            (item) =>
+              `${item.quantity}x ${item.name}` +
+              (item.selectedColors.length ? ` - Colours: ${item.selectedColors.map((c) => c.name).join(' + ')}` : '') +
+              (item.selectedAddons.length ? ` - Add-ons: ${item.selectedAddons.map((a) => a.name).join(', ')}` : '') +
+              ` (${formatRM(item.unitPrice * item.quantity)})`,
+          )
+          .join('\n'),
+        subtotal: formatRM(totals.subtotal),
+        shipping: formatRM(totals.shipping),
+        total: formatRM(totals.total),
+        notes: notes.trim() || 'None',
+      });
+
       onClearCart();
       onOrderComplete(finalOrder, whatsappUrl);
     } catch {
