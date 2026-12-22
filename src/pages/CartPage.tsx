@@ -18,6 +18,7 @@ import {
 import { submitCustomerOrder } from '../lib/shopService';
 import { CraftArtwork } from '../components/CraftArtwork';
 import { RibbonBowDivider } from '../components/BrandMark';
+import { sendOrderEmail } from '../lib/orderEmail';
 
 interface CartPageProps {
   items: CartItem[];
