@@ -130,7 +130,7 @@ export function AdminPage({
       if (!isAuthorizedOwnerEmail(cred.user.email, OWNER_EMAIL)) {
         await signOut(auth);
         setAuthError(
-          `This page is only for the PreciousCrafts shop owner account. Signed-in email (${cred.user.email || 'unknown'}) is not allowed.`,
+          `Oops! Seems like you are in the wrong sign in :). This is the owner page.`,
         );
       }
     } catch (err) {
