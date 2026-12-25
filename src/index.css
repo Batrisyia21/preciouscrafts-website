@@ -20,6 +20,7 @@
 
 :root {
   --pc-font-size: 18px;
+  color-scheme: only light;
 }
 
 html[data-text-size="normal"] {
