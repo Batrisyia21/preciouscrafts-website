@@ -273,7 +273,12 @@ export function mapCartItemsToOrderLines(items: CartItem[]): OrderLineItem[] {
 /**
  * Check if a signed-in Google email matches the authorized shop owner.
  */
-export function isAuthorizedOwnerEmail(email: string | null | undefined, ownerEmail: string): boolean {
+export function isAuthorizedOwnerEmail(
+  email: string | null | undefined,
+  ownerEmail: string | string[],
+): boolean {
   if (!email) return false;
-  return email.trim().toLowerCase() === ownerEmail.trim().toLowerCase();
+  const list = Array.isArray(ownerEmail) ? ownerEmail : [ownerEmail];
+  const clean = email.trim().toLowerCase();
+  return list.some((owner) => owner.trim().toLowerCase() === clean);
 }
