@@ -131,7 +131,7 @@ export async function fetchProducts(includeHidden = false): Promise<{ items: Pro
 }
 
 export async function ensureOwnerAdminDoc(uid: string, email: string): Promise<void> {
-  if (email.trim().toLowerCase() !== OWNER_EMAIL) return;
+  if (!isAuthorizedOwnerEmail(email, OWNER_EMAIL)) return;
   const path = `admins/${uid}`;
   try {
     const existing = await getDoc(doc(db, 'admins', uid));
