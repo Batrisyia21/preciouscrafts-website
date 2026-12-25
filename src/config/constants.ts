@@ -4,13 +4,13 @@ import { StoreSettings } from '../types/shop';
  * Authorized shop owner email for Google Sign-In admin access.
  * Matches the rule enforced in firestore.rules.
  */
-export const OWNER_EMAIL = 'preciousdraws.official@gmail.com';
+export const OWNER_EMAIL = 'preciousdraws.official@gmail.com', 'nurbatrisyia210905@gmail.com';
 
 /**
  * Default WhatsApp business number configuration (Malaysian format, digits only).
  * The owner can override this anytime in Admin -> Settings.
  */
-export const DEFAULT_WHATSAPP_NUMBER = '60123456789';
+export const DEFAULT_WHATSAPP_NUMBER = '60126564406';
 
 /**
  * Default Instagram profile configuration.
