@@ -26,7 +26,7 @@ import {
   ProductItem,
   StoreSettings,
 } from '../types/shop';
-import { sanitizeExternalUrl, sanitizeWhatsAppNumber, slugifyName } from '../utils/shopLogic';
+import { isAuthorizedOwnerEmail, sanitizeExternalUrl, sanitizeWhatsAppNumber, slugifyName } from '../utils/shopLogic';
 import { db, handleFirestoreError, OperationType, storage } from './firebase';
 
 function docTimestampToMs(value: unknown): number {
