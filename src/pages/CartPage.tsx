@@ -70,6 +70,7 @@ export function CartPage({
       customerPhone,
       customerAddress,
       notes,
+      shippingRegion,
     });
     if (!validation.valid) {
       setErrors(validation.errors);
@@ -83,6 +84,9 @@ export function CartPage({
     setSubmitting(method);
 
     const orderNumber = generateOrderNumber();
+    const addressForOrder = shippingRegion === 'pickup'
+      ? (customerAddress.trim() || 'Self pickup')
+      : customerAddress.trim();
     const orderLines = mapCartItemsToOrderLines(items);
     const channelLabel = method === 'whatsapp' ? 'WhatsApp Order' : paymentChannel;
     const paymentStatus = method === 'whatsapp' ? 'Pending' : 'Awaiting Payment Gateway';
@@ -91,7 +95,7 @@ export function CartPage({
       orderNumber,
       customerName: customerName.trim(),
       customerPhone: customerPhone.trim(),
-      customerAddress: customerAddress.trim(),
+      customerAddress: addressForOrder,
       shippingRegion,
       shippingCost: totals.shipping,
       subtotal: totals.subtotal,
@@ -123,7 +127,7 @@ export function CartPage({
         orderNumber,
         customerName: customerName.trim(),
         customerPhone: customerPhone.trim(),
-        customerAddress: customerAddress.trim(),
+        customerAddress: addressForOrder,
         shippingRegion,
         items: orderLines,
         subtotal: totals.subtotal,
@@ -142,7 +146,7 @@ export function CartPage({
         order_ref: orderNumber,
         customer_name: customerName.trim(),
         customer_phone: customerPhone.trim(),
-        customer_address: customerAddress.trim(),
+        customer_address: addressForOrder,
         items: items
           .map(
             (item) =>
@@ -281,7 +285,7 @@ export function CartPage({
           {/* Shipping selector */}
           <div className="pc-card rounded-2xl p-5 sm:p-6">
             <h2 id="shipping-heading" className="text-lg font-semibold text-cocoa-brown mb-4">
-              Where are we posting your parcel?
+              How would you like to receive your order?
             </h2>
             <div
               role="radiogroup"
@@ -331,6 +335,29 @@ export function CartPage({
                 </span>
                 <span className="font-semibold text-cocoa-brown tabular-nums whitespace-nowrap shrink-0">
                   {formatRM(settings.shippingEastMY)}
+                </span>
+              </label>
+
+              <label
+                className={`min-h-[60px] flex items-center justify-between gap-3 px-4 py-3.5 rounded-2xl border-2 cursor-pointer ${
+                  shippingRegion === 'pickup'
+                    ? 'border-deep-rose bg-blush-soft'
+                    : 'border-rose-gold/35 bg-white hover:bg-blush-soft'
+                }`}
+              >
+                <span className="flex items-center gap-3 text-base font-medium text-cocoa-brown">
+                  <input
+                    type="radio"
+                    name="shippingRegion"
+                    value="pickup"
+                    checked={shippingRegion === 'pickup'}
+                    onChange={() => onChangeShippingRegion('pickup')}
+                    className="w-5 h-5 accent-deep-rose cursor-pointer shrink-0"
+                  />
+                  <span>Self pickup (we will WhatsApp you the details)</span>
+                </span>
+                <span className="font-semibold text-cocoa-brown tabular-nums whitespace-nowrap shrink-0">
+                  Free
                 </span>
               </label>
             </div>
@@ -390,6 +417,7 @@ export function CartPage({
               )}
             </div>
 
+            {shippingRegion !== 'pickup' && (
             <div>
               <label htmlFor="checkout-customerAddress" className="block text-base font-semibold text-cocoa-brown mb-1.5">
                 Delivery address (with postcode)
@@ -412,6 +440,7 @@ export function CartPage({
                 </p>
               )}
             </div>
+            )}
 
             <div>
               <label htmlFor="checkout-notes" className="block text-base font-semibold text-cocoa-brown mb-1.5">
@@ -439,7 +468,7 @@ export function CartPage({
               <span className="tabular-nums font-medium">{formatRM(totals.subtotal)}</span>
             </div>
             <div className="flex justify-between text-base text-cocoa-brown">
-              <span>Shipping ({shippingRegion === 'east' ? 'East Malaysia' : 'West Malaysia'})</span>
+              <span>{shippingRegion === 'pickup' ? 'Self pickup' : `Shipping (${shippingRegion === 'east' ? 'East Malaysia' : 'West Malaysia'})`}</span>
               <span className="tabular-nums font-medium">{formatRM(totals.shipping)}</span>
             </div>
             <div className="pt-2 mt-2 border-t pc-hairline flex justify-between text-xl font-semibold text-cocoa-brown">
