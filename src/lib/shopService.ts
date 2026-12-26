@@ -190,7 +190,7 @@ export async function fetchOrders(): Promise<CustomerOrder[]> {
         customerName: String(data.customerName || ''),
         customerPhone: String(data.customerPhone || ''),
         customerAddress: String(data.customerAddress || ''),
-        shippingRegion: data.shippingRegion === 'east' ? 'east' : 'west',
+        shippingRegion: data.shippingRegion === 'east' ? 'east' : data.shippingRegion === 'pickup' ? 'pickup' : 'west',
         shippingCost: typeof data.shippingCost === 'number' ? data.shippingCost : 0,
         subtotal: typeof data.subtotal === 'number' ? data.subtotal : 0,
         total: typeof data.total === 'number' ? data.total : 0,
