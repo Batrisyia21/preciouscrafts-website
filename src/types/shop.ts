@@ -11,7 +11,7 @@ export type TextSizeMode = 'normal' | 'large' | 'xlarge';
 
 export type CollectionAccentKey = 'cny' | 'anime' | 'glass' | 'bouquet' | 'ribbon' | 'gift';
 
-export type ShippingRegion = 'west' | 'east';
+export type ShippingRegion = 'west' | 'east' | 'pickup';
 
 export type OrderStatus = 'New' | 'Paid' | 'Making' | 'Shipped';
 
