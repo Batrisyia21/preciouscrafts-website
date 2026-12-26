@@ -58,7 +58,7 @@ export function calculateCartTotals(
   const subtotal = Math.round(
     items.reduce((sum, item) => sum + item.unitPrice * Math.max(1, item.quantity), 0) * 100,
   ) / 100;
-  const shipping = items.length === 0
+  const shipping = items.length === 0 || region === 'pickup'
     ? 0
     : Math.max(0, region === 'east' ? settings.shippingEastMY : settings.shippingWestMY);
   const total = Math.round((subtotal + shipping) * 100) / 100;
@@ -150,7 +150,11 @@ export function buildWhatsAppOrderUrl(params: {
   notes?: string;
 }): string {
   const cleanNumber = sanitizeWhatsAppNumber(params.whatsappNumber);
-  const regionLabel = params.shippingRegion === 'east' ? 'East Malaysia (Sabah/Sarawak)' : 'West Malaysia (Peninsular)';
+  const regionLabel = params.shippingRegion === 'pickup'
+    ? 'Self pickup'
+    : params.shippingRegion === 'east'
+      ? 'East Malaysia (Sabah/Sarawak)'
+      : 'West Malaysia (Peninsular)';
 
   const lines: string[] = [
     `Hello PreciousCrafts! I would like to place an order:`,
@@ -194,6 +198,7 @@ export function validateCheckoutForm(fields: {
   customerPhone: string;
   customerAddress: string;
   notes?: string;
+  shippingRegion?: string;
 }): { valid: boolean; errors: Record<string, string> } {
   const errors: Record<string, string> = {};
   const name = fields.customerName.trim();
@@ -214,7 +219,9 @@ export function validateCheckoutForm(fields: {
     errors.customerPhone = 'Please enter a valid phone number (for example, 012-345 6789).';
   }
 
-  if (!address) {
+  if (fields.shippingRegion === 'pickup') {
+    // address not needed for self pickup
+  } else if (!address) {
     errors.customerAddress = 'Please enter your delivery address.';
   } else if (address.length < 5) {
     errors.customerAddress = 'Please include your street, town, and postcode.';
