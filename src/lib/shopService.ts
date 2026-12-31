@@ -122,6 +122,16 @@ export async function fetchProducts(includeHidden = false): Promise<{ items: Pro
         isNew: Boolean(data.isNew),
         active: Boolean(data.active),
         artKey: typeof data.artKey === 'string' ? data.artKey : undefined,
+        variations: Array.isArray(data.variations)
+          ? data.variations
+              .filter((g) => g && typeof g.name === 'string' && Array.isArray(g.options))
+              .map((g) => ({
+                name: g.name,
+                options: g.options.filter(
+                  (o) => o && typeof o.name === 'string' && typeof o.price === 'number',
+                ),
+              }))
+          : [],
       };
     });
     return { items, fromDatabase: true };
@@ -309,6 +319,19 @@ export async function saveProduct(item: ProductItem, isNew: boolean): Promise<st
       stock: Math.max(0, Math.min(LIMITS.PRODUCT_STOCK_MAX, Math.round(item.stock || 0))),
       isNew: Boolean(item.isNew),
       active: Boolean(item.active),
+      variations: (item.variations ?? [])
+        .slice(0, 6)
+        .map((g) => ({
+          name: g.name.trim().slice(0, 30),
+          options: g.options
+            .slice(0, 12)
+            .map((o) => ({
+              name: o.name.trim().slice(0, 40),
+              price: Math.max(0, Math.min(1000, Number(o.price) || 0)),
+            }))
+            .filter((o) => o.name.length > 0),
+        }))
+        .filter((g) => g.name.length > 0 && g.options.length > 0),
       updatedAt: serverTimestamp(),
     };
     if (item.artKey) {
