@@ -1,6 +1,6 @@
 import React, { useMemo, useState } from 'react';
 import { ArrowLeft, Check, Minus, Plus, ShoppingBag } from 'lucide-react';
-import { AddonOption, ColorOption, ProductItem } from '../types/shop';
+import { AddonOption, ColorOption, ProductItem, SelectedVariation } from '../types/shop';
 import { calculateUnitPrice, formatRM, toggleColorChoice } from '../utils/shopLogic';
 import { CraftArtwork } from '../components/CraftArtwork';
 import { RibbonBowIcon } from '../components/BrandMark';
@@ -13,6 +13,7 @@ interface ProductPageProps {
     product: ProductItem;
     selectedColors: ColorOption[];
     selectedAddons: AddonOption[];
+    selectedVariations: SelectedVariation[];
     quantity: number;
   }) => void;
   onGoToCart: () => void;
@@ -33,14 +34,33 @@ export function ProductPage({
   const [quantity, setQuantity] = useState(1);
   const [addedFeedback, setAddedFeedback] = useState(false);
 
+    const [selectedVariationOptions, setSelectedVariationOptions] = useState<Record<string, string>>({});
+  const [variationError, setVariationError] = useState('');
+
+  const variationGroups = useMemo(
+    () => (product.variations ?? []).filter((g) => g.options.length > 0),
+    [product.variations],
+  );
+
+  const selectedVariations = useMemo<SelectedVariation[]>(() => {
+    const result: SelectedVariation[] = [];
+    for (const group of variationGroups) {
+      const chosen = group.options.find((o) => o.name === selectedVariationOptions[group.name]);
+      if (chosen) result.push({ group: group.name, option: chosen.name, price: chosen.price });
+    }
+    return result;
+  }, [variationGroups, selectedVariationOptions]);
+
+  const missingVariation = variationGroups.find((g) => !selectedVariationOptions[g.name]);
+  
   const selectedAddons = useMemo(
     () => product.addons.filter((addon) => selectedAddonNames.includes(addon.name)),
     [product.addons, selectedAddonNames],
   );
 
   const unitPrice = useMemo(
-    () => calculateUnitPrice(product.price, selectedAddons),
-    [product.price, selectedAddons],
+    () => calculateUnitPrice(product.price, selectedAddons, selectedVariations),
+    [product.price, selectedAddons, selectedVariations],
   );
 
   const liveTotal = Math.round(unitPrice * quantity * 100) / 100;
@@ -57,11 +77,23 @@ export function ProductPage({
     setAddedFeedback(false);
   };
 
+  const handleSelectVariation = (groupName: string, optionName: string) => {
+    setSelectedVariationOptions((prev) => ({ ...prev, [groupName]: optionName }));
+    setVariationError('');
+    setAddedFeedback(false);
+  };
+
   const handleAdd = () => {
+    if (missingVariation) {
+      setVariationError(`Please choose a ${missingVariation.name.toLowerCase()} first.`);
+      return;
+    }
+    setVariationError('');
     onAddToCart({
       product,
       selectedColors,
       selectedAddons,
+      selectedVariations,
       quantity,
     });
     setAddedFeedback(true);
@@ -202,6 +234,35 @@ export function ProductPage({
             </fieldset>
           )}
 
+          {variationGroups.map((group) => (
+            <fieldset key={group.name} className="mb-6 pb-6 border-b pc-hairline">
+              <legend className="text-lg font-semibold text-cocoa-brown mb-3">
+                Choose {group.name.toLowerCase()}
+              </legend>
+              <div className="flex flex-wrap gap-3">
+                {group.options.map((option) => {
+                  const isSelected = selectedVariationOptions[group.name] === option.name;
+                  return (
+                    <button
+                      key={option.name}
+                      type="button"
+                      onClick={() => handleSelectVariation(group.name, option.name)}
+                      aria-pressed={isSelected}
+                      className={`min-h-[48px] px-5 py-2 rounded-full border-2 text-base cursor-pointer transition-colors ${
+                        isSelected
+                          ? 'border-deep-rose bg-blush-soft font-semibold text-cocoa-brown'
+                          : 'border-rose-gold/40 bg-white text-cocoa-brown hover:bg-blush-soft'
+                      }`}
+                    >
+                      {option.name}
+                      {option.price > 0 ? ` (+${formatRM(option.price)})` : ''}
+                    </button>
+                  );
+                })}
+              </div>
+            </fieldset>
+          ))}
+          
           {/* Add-on checkboxes */}
           {product.addons.length > 0 && (
             <fieldset className="mb-6 pb-6 border-b pc-hairline">
@@ -285,6 +346,12 @@ export function ProductPage({
             </div>
           </div>
 
+          {variationError && (
+            <p role="alert" className="mb-3 text-base font-medium text-[#8F1D2C]">
+              {variationError}
+            </p>
+          )}
+          
           <button
             type="button"
             onClick={handleAdd}
