@@ -32,7 +32,10 @@ service cloud.firestore {
     function isBootstrappedOwner() {
       return isVerifiedUser()
         && request.auth.token.email is string
-        && request.auth.token.email.lower() == 'preciousdraws.official@gmail.com';
+        && request.auth.token.email.lower() in [
+          'preciousdraws.official@gmail.com',
+          'kalysyaalyshaa@gmail.com'
+        ];
     }
 
     function isAdmin() {
@@ -49,7 +52,10 @@ service cloud.firestore {
       return data.keys().hasAll(['email', 'createdAt'])
         && data.keys().hasOnly(['email', 'createdAt'])
         && data.email is string && data.email.size() > 3 && data.email.size() <= 160
-        && data.email.lower() == 'kalysyaalyshaa@gmail.com'
+        && data.email.lower() in [
+         'preciousdraws.official@gmail.com',
+         'kalysyaalyshaa@gmail.com'
+        ]
         && data.createdAt is timestamp;
     }
 
@@ -73,7 +79,7 @@ service cloud.firestore {
         ])
         && data.keys().hasOnly([
           'name', 'description', 'price', 'collectionId', 'images', 'colors',
-          'maxColorChoices', 'addons', 'stock', 'isNew', 'active', 'artKey', 'createdAt', 'updatedAt'
+          'maxColorChoices', 'addons', 'stock', 'isNew', 'active', 'artKey', 'variations', 'createdAt', 'updatedAt'
         ])
         && data.name is string && data.name.size() >= 1 && data.name.size() <= 100
         && data.description is string && data.description.size() <= 1000
@@ -90,6 +96,7 @@ service cloud.firestore {
         && data.isNew is bool
         && data.active is bool
         && (!('artKey' in data) || (data.artKey is string && data.artKey.size() <= 40))
+        && (!('variations' in data) || (data.variations is list && data.variations.size() <= 6 && (data.variations.size() == 0 || data.variations[0] is map)))
         && data.createdAt is timestamp
         && data.updatedAt is timestamp;
     }
@@ -112,7 +119,7 @@ service cloud.firestore {
         && data.customerName is string && data.customerName.size() >= 1 && data.customerName.size() <= 120
         && data.customerPhone is string && data.customerPhone.size() >= 6 && data.customerPhone.size() <= 32
         && data.customerAddress is string && data.customerAddress.size() >= 3 && data.customerAddress.size() <= 400
-        && data.shippingRegion in ['west', 'east']
+        && data.shippingRegion in ['west', 'east', 'pickup']
         && data.shippingCost is number && data.shippingCost >= 0 && data.shippingCost <= 500
         && data.subtotal is number && data.subtotal >= 0 && data.subtotal <= 50000
         && data.total is number && data.total >= 0 && data.total <= 50500
@@ -199,7 +206,7 @@ service cloud.firestore {
         && incoming().updatedAt == request.time
         && incoming().diff(existing()).affectedKeys().hasOnly([
           'name', 'description', 'price', 'collectionId', 'images', 'colors',
-          'maxColorChoices', 'addons', 'stock', 'isNew', 'active', 'artKey', 'updatedAt'
+          'maxColorChoices', 'addons', 'stock', 'isNew', 'active', 'artKey', 'variations','updatedAt'
         ])
         && isAdmin()
         && exists(/databases/$(database)/documents/collections/$(incoming().collectionId));
