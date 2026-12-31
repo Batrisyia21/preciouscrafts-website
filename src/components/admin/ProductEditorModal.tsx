@@ -2,7 +2,7 @@ import React, { useState } from 'react';
 import { Plus, Trash2, Upload, X } from 'lucide-react';
 import { LIMITS, PRESET_COLOR_SWATCHES } from '../../config/constants';
 import { uploadProductPhoto } from '../../lib/shopService';
-import { AddonOption, CollectionItem, ColorOption, ProductItem } from '../../types/shop';
+import { AddonOption, CollectionItem, ColorOption, ProductItem, VariationGroup } from '../../types/shop';
 import { sanitizeExternalUrl } from '../../utils/shopLogic';
 
 interface ProductEditorModalProps {
@@ -52,6 +52,9 @@ export function ProductEditorModal({
   );
   const [newAddonName, setNewAddonName] = useState('');
   const [newAddonPrice, setNewAddonPrice] = useState('5');
+  const [variations, setVariations] = useState<VariationGroup[]>(product?.variations || []);
+  const [newGroupName, setNewGroupName] = useState('');
+  const [newOptionInputs, setNewOptionInputs] = useState<Record<number, { name: string; price: string }>>({});
 
   const [error, setError] = useState('');
   const [saving, setSaving] = useState(false);
@@ -140,6 +143,77 @@ export function ProductEditorModal({
     setError('');
   };
 
+    const handleAddVariationGroup = () => {
+    const clean = newGroupName.trim();
+    if (!clean) {
+      setError('Please type a variation name first (for example, Size).');
+      return;
+    }
+    if (variations.length >= 6) {
+      setError('You can add up to 6 variations.');
+      return;
+    }
+    if (variations.some((g) => g.name.toLowerCase() === clean.toLowerCase())) {
+      setError(`You already have a variation called "${clean}".`);
+      return;
+    }
+    setVariations((prev) => [...prev, { name: clean.slice(0, 30), options: [] }]);
+    setNewGroupName('');
+    setError('');
+  };
+
+  const handleRemoveVariationGroup = (groupIndex: number) => {
+    setVariations((prev) => prev.filter((_, i) => i !== groupIndex));
+    setNewOptionInputs({});
+  };
+
+  const updateNewOptionInput = (groupIndex: number, field: 'name' | 'price', value: string) => {
+    setNewOptionInputs((prev) => ({
+      ...prev,
+      [groupIndex]: { name: '', price: '0', ...prev[groupIndex], [field]: value },
+    }));
+  };
+
+  const handleAddVariationOption = (groupIndex: number) => {
+    const input = newOptionInputs[groupIndex] || { name: '', price: '0' };
+    const clean = input.name.trim();
+    const numPrice = Number(input.price || 0);
+    const group = variations[groupIndex];
+    if (!clean) {
+      setError('Please type an option name (for example, Small).');
+      return;
+    }
+    if (!Number.isFinite(numPrice) || numPrice < 0) {
+      setError('Please enter a valid extra price in RM (0 or higher).');
+      return;
+    }
+    if (group.options.length >= 12) {
+      setError('You can add up to 12 options in one variation.');
+      return;
+    }
+    if (group.options.some((o) => o.name.toLowerCase() === clean.toLowerCase())) {
+      setError(`"${clean}" is already in ${group.name}.`);
+      return;
+    }
+    setVariations((prev) =>
+      prev.map((g, i) =>
+        i === groupIndex
+          ? { ...g, options: [...g.options, { name: clean.slice(0, 40), price: numPrice }] }
+          : g,
+      ),
+    );
+    setNewOptionInputs((prev) => ({ ...prev, [groupIndex]: { name: '', price: '0' } }));
+    setError('');
+  };
+
+  const handleRemoveVariationOption = (groupIndex: number, optionIndex: number) => {
+    setVariations((prev) =>
+      prev.map((g, i) =>
+        i === groupIndex ? { ...g, options: g.options.filter((_, oi) => oi !== optionIndex) } : g,
+      ),
+    );
+  };
+
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError('');
@@ -165,6 +239,11 @@ export function ProductEditorModal({
       setError('Please enter a valid stock count (0 or higher).');
       return;
     }
+    const emptyGroup = variations.find((g) => g.options.length === 0);
+    if (emptyGroup) {
+      setError(`Please add at least one option to "${emptyGroup.name}", or remove it.`);
+      return;
+    }
 
     setSaving(true);
     try {
@@ -183,6 +262,7 @@ export function ProductEditorModal({
           isNew: isNewFlag,
           active,
           artKey: product?.artKey || '',
+          variations,
         },
         isNew,
       );
@@ -510,6 +590,122 @@ export function ProductEditorModal({
             </div>
           </div>
 
+          {/* Variations editor */}
+          <div className="p-4 rounded-2xl bg-blush-soft border border-rose-gold/30 space-y-4">
+            <div>
+              <p className="text-base font-semibold text-cocoa-brown">Variations (e.g. Size, Length)</p>
+              <p className="text-sm text-cocoa-muted">
+                Customers must pick one option from each variation. Extra price is optional.
+              </p>
+            </div>
+
+            {variations.map((group, gi) => {
+              const input = newOptionInputs[gi] || { name: '', price: '0' };
+              return (
+                <div key={`${group.name}-${gi}`} className="bg-white rounded-2xl border border-rose-gold/35 p-4 space-y-3">
+                  <div className="flex items-center justify-between gap-2">
+                    <h3 className="text-lg font-semibold text-cocoa-brown">{group.name}</h3>
+                    <button
+                      type="button"
+                      onClick={() => handleRemoveVariationGroup(gi)}
+                      aria-label={`Delete variation ${group.name}`}
+                      className="min-h-[44px] px-3 rounded-full border border-[#8F1D2C]/40 text-[#8F1D2C] text-sm font-medium inline-flex items-center gap-1.5 hover:bg-[#FCEBEC] cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" aria-hidden="true" />
+                      <span>Delete</span>
+                    </button>
+                  </div>
+
+                  {group.options.length === 0 && (
+                    <p className="text-sm text-cocoa-muted">No options yet. Add one below.</p>
+                  )}
+
+                  {group.options.map((option, oi) => (
+                    <div
+                      key={`${option.name}-${oi}`}
+                      className="flex items-center justify-between gap-2 bg-blush-soft rounded-xl px-4 py-2 border border-rose-gold/30"
+                    >
+                      <span className="text-base text-cocoa-brown">
+                        {option.name}
+                        {option.price > 0 ? (
+                          <> — <strong className="tabular-nums">+ RM {option.price.toFixed(2)}</strong></>
+                        ) : null}
+                      </span>
+                      <button
+                        type="button"
+                        onClick={() => handleRemoveVariationOption(gi, oi)}
+                        aria-label={`Remove option ${option.name}`}
+                        className="min-w-[44px] min-h-[44px] inline-flex items-center justify-center text-cocoa-muted hover:text-[#8F1D2C] cursor-pointer"
+                      >
+                        <X className="w-4 h-4" aria-hidden="true" />
+                      </button>
+                    </div>
+                  ))}
+
+                  <div className="flex flex-wrap gap-2 items-end">
+                    <div className="flex-1 min-w-[140px]">
+                      <label htmlFor={`opt-name-${gi}`} className="block text-sm text-cocoa-brown mb-1">
+                        Option name
+                      </label>
+                      <input
+                        id={`opt-name-${gi}`}
+                        type="text"
+                        value={input.name}
+                        onChange={(e) => updateNewOptionInput(gi, 'name', e.target.value)}
+                        className="w-full min-h-[46px] px-3 rounded-xl border border-rose-gold/45 bg-white text-cocoa-brown text-base"
+                      />
+                    </div>
+                    <div className="w-28">
+                      <label htmlFor={`opt-price-${gi}`} className="block text-sm text-cocoa-brown mb-1">
+                        Extra (RM)
+                      </label>
+                      <input
+                        id={`opt-price-${gi}`}
+                        type="number"
+                        min="0"
+                        step="0.50"
+                        value={input.price}
+                        onChange={(e) => updateNewOptionInput(gi, 'price', e.target.value)}
+                        className="w-full min-h-[46px] px-3 rounded-xl border border-rose-gold/45 bg-white text-cocoa-brown text-base tabular-nums"
+                      />
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => handleAddVariationOption(gi)}
+                      className="min-h-[46px] px-4 rounded-xl bg-deep-rose hover:bg-deep-rose-hover text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Plus className="w-4 h-4" aria-hidden="true" />
+                      <span>Add option</span>
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+
+            <div className="flex flex-wrap gap-2 items-end">
+              <div className="flex-1 min-w-[160px]">
+                <label htmlFor="new-variation-name" className="block text-sm text-cocoa-brown mb-1">
+                  New variation name (for example, Size)
+                </label>
+                <input
+                  id="new-variation-name"
+                  type="text"
+                  value={newGroupName}
+                  onChange={(e) => setNewGroupName(e.target.value)}
+                  className="w-full min-h-[46px] px-3 rounded-xl border border-rose-gold/45 bg-white text-cocoa-brown text-base"
+                />
+              </div>
+              <button
+                type="button"
+                onClick={handleAddVariationGroup}
+                className="min-h-[46px] px-4 rounded-xl bg-deep-rose hover:bg-deep-rose-hover text-white font-semibold inline-flex items-center gap-1.5 cursor-pointer"
+              >
+                <Plus className="w-4 h-4" aria-hidden="true" />
+                <span>Add variation</span>
+              </button>
+            </div>
+          </div>
+          
           {/* Visibility checkboxes */}
           <div className="flex flex-wrap gap-4">
             <label className="min-h-[48px] inline-flex items-center gap-3 px-4 py-2 rounded-xl border border-rose-gold/40 bg-white cursor-pointer">
