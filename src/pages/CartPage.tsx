@@ -153,7 +153,11 @@ export function CartPage({
               `${item.quantity}x ${item.name}` +
               (item.selectedColors.length ? ` - Colours: ${item.selectedColors.map((c) => c.name).join(' + ')}` : '') +
               (item.selectedAddons.length ? ` - Add-ons: ${item.selectedAddons.map((a) => a.name).join(', ')}` : '') +
+              (item.selectedVariations && item.selectedVariations.length
+                ? ' - ' + item.selectedVariations.map((v) => v.group + ': ' + v.option).join(', ')
+                : '') +
               ` (${formatRM(item.unitPrice * item.quantity)})`,
+            
           )
           .join('\n'),
         subtotal: formatRM(totals.subtotal),
@@ -242,6 +246,12 @@ export function CartPage({
                 {item.selectedColors.length > 0 && (
                   <p className="text-base text-cocoa-brown mt-0.5">
                     Colours: {item.selectedColors.map((c) => c.name).join(' + ')}
+                  </p>
+                )}
+
+                {item.selectedVariations && item.selectedVariations.length > 0 && (
+                  <p className="text-base text-cocoa-brown">
+                    {item.selectedVariations.map((v) => `${v.group}: ${v.option}`).join(', ')}
                   </p>
                 )}
 
