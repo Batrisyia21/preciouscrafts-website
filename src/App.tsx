@@ -15,6 +15,7 @@ import {
   ColorOption,
   CustomerOrder,
   ProductItem,
+  SelectedVariation,
   RouteView,
   ShippingRegion,
   StoreSettings,
@@ -162,13 +163,19 @@ export default function App() {
     product: ProductItem;
     selectedColors: ColorOption[];
     selectedAddons: AddonOption[];
+    selectedVariations?: SelectedVariation[];
     quantity: number;
   }) => {
-    const unitPrice = calculateUnitPrice(payload.product.price, payload.selectedAddons);
+    const unitPrice = calculateUnitPrice(
+      payload.product.price,
+      payload.selectedAddons,
+      payload.selectedVariations,
+    );
     const cartItemId = buildCartItemId(
       payload.product.id,
       payload.selectedColors,
       payload.selectedAddons,
+      payload.selectedVariations,
     );
 
     setCart((prev) => {
@@ -189,6 +196,7 @@ export default function App() {
           basePrice: payload.product.price,
           selectedColors: payload.selectedColors,
           selectedAddons: payload.selectedAddons,
+          selectedVariations: payload.selectedVariations ?? [],
           quantity: payload.quantity,
           unitPrice,
           artKey: payload.product.artKey,
