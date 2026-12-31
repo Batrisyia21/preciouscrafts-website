@@ -691,7 +691,7 @@ export function AdminPage({
                           {order.customerName} — <span className="tabular-nums">{formatRM(order.total)}</span>
                         </h3>
                         <p className="text-base text-cocoa-muted">
-                          Phone: {order.customerPhone} · {order.shippingRegion === 'east' ? 'East Malaysia' : 'West Malaysia'}
+                          Phone: {order.customerPhone} · {order.shippingRegion === 'pickup' ? 'Self pickup' : order.shippingRegion === 'east' ? 'East Malaysia' : 'West Malaysia'}
                         </p>
                         <p className="text-base text-cocoa-brown mt-1">
                           Address: {order.customerAddress}
@@ -728,6 +728,9 @@ export function AdminPage({
                           <span>
                             {item.name} × {item.quantity}
                             {item.colors?.length > 0 ? ` (${item.colors.join(' + ')})` : ''}
+                            {item.variations && item.variations.length > 0
+                              ? ` (${item.variations.map((v) => `${v.group}: ${v.option}`).join(', ')})`
+                              : ''}
                             {item.addons?.length > 0 ? ` + ${item.addons.map((a) => a.name).join(', ')}` : ''}
                           </span>
                           <span className="tabular-nums font-medium shrink-0">{formatRM(item.lineTotal)}</span>
