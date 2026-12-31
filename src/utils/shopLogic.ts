@@ -6,6 +6,7 @@ import {
   OrderLineItem,
   ShippingRegion,
   StoreSettings,
+  SelectedVariation,
 } from '../types/shop';
 
 /**
@@ -19,13 +20,21 @@ export function formatRM(amount: number): string {
 /**
  * Calculate single-unit price from base price and chosen add-ons.
  */
-export function calculateUnitPrice(basePrice: number, selectedAddons: AddonOption[]): number {
+export function calculateUnitPrice(
+  basePrice: number,
+  selectedAddons: AddonOption[],
+  selectedVariations: SelectedVariation[] = [],
+): number {
   const safeBase = Number.isFinite(basePrice) && basePrice > 0 ? basePrice : 0;
   const addonSum = selectedAddons.reduce((sum, addon) => {
     const val = Number.isFinite(addon.price) && addon.price > 0 ? addon.price : 0;
     return sum + val;
   }, 0);
-  return Math.round((safeBase + addonSum) * 100) / 100;
+  const variationSum = selectedVariations.reduce((sum, v) => {
+    const val = Number.isFinite(v.price) && v.price > 0 ? v.price : 0;
+    return sum + val;
+  }, 0);
+  return Math.round((safeBase + addonSum + variationSum) * 100) / 100;
 }
 
 /**
@@ -35,6 +44,7 @@ export function buildCartItemId(
   productId: string,
   selectedColors: ColorOption[],
   selectedAddons: AddonOption[],
+  selectedVariations: SelectedVariation[] = [],
 ): string {
   const colorKey = selectedColors
     .map((c) => c.name.trim().toLowerCase())
@@ -44,7 +54,11 @@ export function buildCartItemId(
     .map((a) => a.name.trim().toLowerCase())
     .sort()
     .join('|');
-  return `${productId}__${colorKey || 'default'}__${addonKey || 'none'}`;
+  const variationKey = selectedVariations
+    .map((v) => `${v.group}:${v.option}`.trim().toLowerCase())
+    .sort()
+    .join('|');
+  return `${productId}__${colorKey || 'default'}__${addonKey || 'none'}${variationKey ? `__${variationKey}` : ''}`;
 }
 
 /**
@@ -165,10 +179,13 @@ export function buildWhatsAppOrderUrl(params: {
 
   params.items.forEach((item, index) => {
     const colorText = item.colors.length > 0 ? ` — Colours: ${item.colors.join(' + ')}` : '';
+    const variationText = item.variations && item.variations.length > 0
+      ? ` — ${item.variations.map((v) => `${v.group}: ${v.option}`).join(', ')}`
+      : '';
     const addonText = item.addons.length > 0
       ? ` — Add-ons: ${item.addons.map((a) => a.name).join(', ')}`
       : '';
-    lines.push(`${index + 1}. ${item.name} x${item.quantity}${colorText}${addonText} (${formatRM(item.lineTotal)})`);
+    lines.push(`${index + 1}. ${item.name} x${item.quantity}${colorText}${variationText}${addonText} (${formatRM(item.lineTotal)})`);
   });
 
   lines.push(``);
@@ -270,6 +287,11 @@ export function mapCartItemsToOrderLines(items: CartItem[]): OrderLineItem[] {
     productId: item.productId,
     name: item.name.slice(0, LIMITS.PRODUCT_NAME_MAX),
     colors: item.selectedColors.map((c) => c.name),
+    variations: (item.selectedVariations ?? []).map((v) => ({
+      group: v.group,
+      option: v.option,
+      price: v.price,
+    })),
     addons: item.selectedAddons.map((a) => ({ name: a.name, price: a.price })),
     quantity: Math.max(1, item.quantity),
     unitPrice: item.unitPrice,
