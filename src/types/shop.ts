@@ -40,6 +40,22 @@ export interface CollectionItem {
   sortOrder: number;
 }
 
+export interface VariationOption {
+  name: string;
+  price: number;
+}
+
+export interface VariationGroup {
+  name: string;
+  options: VariationOption[];
+}
+
+export interface SelectedVariation {
+  group: string;
+  option: string;
+  price: number;
+}
+
 export interface ProductItem {
   id: string;
   name: string;
@@ -54,6 +70,7 @@ export interface ProductItem {
   isNew: boolean;
   active: boolean;
   artKey?: string;
+  variations?: VariationGroup[];
 }
 
 export interface CartItem {
@@ -67,6 +84,7 @@ export interface CartItem {
   unitPrice: number;
   artKey?: string;
   image?: string;
+  selectedVariations?: SelectedVariation[];
 }
 
 export interface OrderLineItem {
@@ -77,6 +95,7 @@ export interface OrderLineItem {
   quantity: number;
   unitPrice: number;
   lineTotal: number;
+  variations?: SelectedVariation[];
 }
 
 export interface CustomerOrder {
